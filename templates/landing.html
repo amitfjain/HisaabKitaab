@@ -2,6 +2,70 @@
 
 {% block title %}Spendly — Track Every Rupee{% endblock %}
 
+{% block head %}
+<style>
+    #demo-open { font-family: var(--font-body); cursor: pointer; }
+
+    .demo-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        padding: 1.5rem;
+    }
+    .demo-modal.is-open {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .demo-modal-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(15, 15, 15, 0.7);
+    }
+    .demo-modal-dialog {
+        position: relative;
+        z-index: 1;
+        width: min(880px, 100%);
+        background: var(--paper-card);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+    }
+    .demo-modal-close {
+        position: absolute;
+        top: 0.6rem;
+        right: 0.6rem;
+        z-index: 2;
+        width: 2rem;
+        height: 2rem;
+        border: none;
+        border-radius: 999px;
+        background: rgba(15, 15, 15, 0.55);
+        color: #fff;
+        font-size: 1.25rem;
+        line-height: 1;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .demo-modal-close:hover { background: rgba(15, 15, 15, 0.85); }
+    .demo-video-wrap {
+        position: relative;
+        width: 100%;
+        padding-top: 56.25%;
+    }
+    .demo-video-wrap iframe {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
 
 <section class="hero">
@@ -19,6 +83,7 @@
         <div class="hero-actions">
             <a href="{{ url_for('register') }}" class="btn-primary">Start tracking free</a>
             <a href="{{ url_for('login') }}" class="btn-ghost">Sign in</a>
+            <button type="button" class="btn-ghost" id="demo-open">See how it works</button>
         </div>
     </div>
     <div class="hero-visual">
@@ -89,4 +154,63 @@
     </div>
 </section>
 
+<div class="demo-modal" id="demo-modal" aria-hidden="true">
+    <div class="demo-modal-backdrop" data-demo-close></div>
+    <div class="demo-modal-dialog" role="dialog" aria-modal="true" aria-label="See how Spendly works">
+        <button type="button" class="demo-modal-close" data-demo-close aria-label="Close video">&times;</button>
+        <div class="demo-video-wrap">
+            <!-- Placeholder YouTube URL — replace with the real video later -->
+            <iframe id="demo-video"
+                    data-src="https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1"
+                    src=""
+                    title="See how Spendly works"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowfullscreen></iframe>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    (function () {
+        var modal = document.getElementById('demo-modal');
+        var openBtn = document.getElementById('demo-open');
+        var iframe = document.getElementById('demo-video');
+        if (!modal || !openBtn || !iframe) return;
+
+        var videoUrl = iframe.getAttribute('data-src');
+
+        function openModal() {
+            iframe.setAttribute('src', videoUrl);
+            modal.classList.add('is-open');
+            modal.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            modal.classList.remove('is-open');
+            modal.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+            // Clearing the src unloads the player so playback stops.
+            iframe.setAttribute('src', '');
+        }
+
+        openBtn.addEventListener('click', openModal);
+
+        // Close on the close button or on a click outside the dialog (backdrop).
+        modal.addEventListener('click', function (event) {
+            if (event.target.hasAttribute('data-demo-close')) {
+                closeModal();
+            }
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape' && modal.classList.contains('is-open')) {
+                closeModal();
+            }
+        });
+    })();
+</script>
 {% endblock %}
